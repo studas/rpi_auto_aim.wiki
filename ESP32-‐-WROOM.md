@@ -155,3 +155,91 @@ The `reset()` method reinitializes the controller's internal state:
 
 - Resets `prev_ui` and `prev_error` to zero.
 - Useful when the system needs to restart control from a known state, eliminating accumulated errors.
+
+## Servo PWM Control
+
+The `Servo` class encapsulates the functionality required to interface with servo motors via the ESP32's LEDC (LED Control) PWM hardware. It initializes the necessary timers and channels, and provides methods to set servo angles, adjust pulse widths, and update servo positions accordingly.
+
+### Initialization
+
+When a `Servo` object is created, it performs the following steps:
+
+1. **LEDC Timer Configuration**:
+   - Sets up a PWM timer with a frequency of 50 Hz, which is standard for servo control.
+   - Uses a 13-bit duty resolution, providing fine control over the pulse width.
+   - Selects the appropriate LEDC mode (high-speed or low-speed) based on the hardware capabilities.
+
+2. **LEDC Channel Configuration**:
+   - Assigns the specified GPIO pin to the LEDC channel.
+   - Initializes the channel with zero duty cycle initially.
+   - Associates the channel with the configured timer.
+
+3. **Default Pulse Width Range**:
+   - Sets default minimum and maximum pulse widths (typically 1000 µs to 2000 µs).
+   - These values correspond to the servo's physical limits (0 to 180 degrees).
+
+### Servo Movement Control
+
+#### Setting Servo Angle
+
+The `set_angle(int angle)` method allows setting the servo to a specific angle within its operating range:
+
+- **Input Validation**:
+  - Clamps the input angle between 0 and the maximum degree (usually 180 degrees) to prevent invalid positions.
+  
+- **Pulse Width Calculation**:
+  - Calculates the required pulse width corresponding to the desired angle.
+  - Uses linear interpolation between the minimum and maximum pulse widths based on the angle:
+    ```
+    pulse_width = min_pulse_width + (angle) * ((max_pulse_width - min_pulse_width) / SERVO_MAX_DEGREE)
+    ```
+  - This ensures that the full range of motion is mapped proportionally to the pulse width range.
+
+- **Updating the Servo**:
+  - Calls the `update()` method to apply the new pulse width to the servo.
+
+#### Adjusting Pulse Width
+
+The `add_pulse_width(uint32_t change)` method adjusts the current pulse width by a specified amount:
+
+- **Change Application**:
+  - Adds the `change` value to the current pulse width.
+  - Can be positive (increase pulse width) or negative (decrease pulse width).
+
+- **Boundary Enforcement**:
+  - Ensures that the new pulse width stays within the defined minimum and maximum limits.
+  - Prevents the servo from moving beyond its physical capabilities.
+
+- **Updating the Servo**:
+  - Calls the `update()` method to apply the adjusted pulse width.
+
+#### Updating Servo Position
+
+The `update()` method applies the current pulse width to the servo hardware:
+
+- **Duty Cycle Calculation**:
+  - Converts the pulse width (in microseconds) to a duty cycle value compatible with the LEDC hardware.
+  - The formula used is:
+    ```
+    duty = (pulse_width * max_duty) / period
+    ```
+    - `max_duty` is determined by the duty resolution (e.g., 2^13 for 13-bit resolution).
+    - `period` is the PWM period in microseconds (e.g., 20,000 µs for 50 Hz).
+
+- **Applying Duty Cycle**:
+  - Sets the duty cycle on the LEDC channel.
+  - Updates the duty cycle to take effect immediately.
+
+### Pulse Width Configuration
+
+The class provides methods to configure the pulse width range:
+
+- **`set_min_pulse_width(uint32_t min_pulse_width)`**:
+  - Updates the minimum pulse width.
+  - Adjusts the current pulse width to the new minimum and updates the servo.
+
+- **`set_max_pulse_width(uint32_t max_pulse_width)`**:
+  - Updates the maximum pulse width.
+  - Adjusts the current pulse width to the new maximum and updates the servo.
+
+These methods allow calibration of the servo's range to match specific hardware characteristics.
