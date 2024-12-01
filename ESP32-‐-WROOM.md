@@ -102,3 +102,56 @@ After parsing the commands into `RpiDataPacket` structures, the system uses a `s
 - **Purpose**: Handles any unrecognized or invalid commands.
 - **Action**:
   - Logs an error message indicating that an invalid command was received.
+
+
+## PID Controller
+
+The `PIDController` class implements a PID control loop to calculate the control output based on the error between a desired setpoint and the current process variable. It adjusts the control signal to minimize this error over time, providing smooth and precise control for systems such as servo motors.
+
+### Control Calculation
+
+The core functionality lies in the `calculateControl(double error)` method, which computes the control output using the PID formula:
+
+1. **Proportional Term (`up`)**:
+   - Calculated as `up = kp * error`.
+   - Provides an immediate response proportional to the current error.
+   - A higher proportional gain (`kp`) increases the responsiveness but can cause overshoot.
+
+2. **Integral Term (`ui`)**:
+   - Updated as `ui = prev_ui + kp * ki * prev_error`.
+   - Accumulates past errors to eliminate steady-state offset.
+   - The integral gain (`ki`) determines the contribution of the accumulated error.
+   - `prev_ui` stores the previous integral term for continuous accumulation.
+
+3. **Derivative Term (`ud`)**:
+   - Calculated as `ud = kp * kd * (error - prev_error)`.
+   - Predicts future error based on the rate of change.
+   - The derivative gain (`kd`) dampens the system response, reducing overshoot and oscillations.
+
+4. **Control Output (`u`)**:
+   - Computed as `u = ks * (up + ui + ud)`.
+   - The scaling factor (`ks`) adjusts the overall control output magnitude.
+   - Summing the three terms provides a balanced control action considering present, past, and future errors.
+
+After calculating `u`, the method updates the internal state:
+
+- `prev_error` is set to the current `error` for use in the next iteration.
+- `prev_ui` is updated to the current `ui`, preserving the integral term's history.
+
+### Parameter Update Methods
+
+The class includes methods to update controller parameters at runtime:
+
+- `updateKp(double kp)`: Updates the proportional gain.
+- `updateKi(double ki)`: Updates the integral gain.
+- `updateKd(double kd)`: Updates the derivative gain.
+- `updateKs(double ks)`: Updates the scaling factor.
+
+These methods allow dynamic tuning of the controller to adapt to changing system conditions or to optimize performance.
+
+### Reset Function
+
+The `reset()` method reinitializes the controller's internal state:
+
+- Resets `prev_ui` and `prev_error` to zero.
+- Useful when the system needs to restart control from a known state, eliminating accumulated errors.
