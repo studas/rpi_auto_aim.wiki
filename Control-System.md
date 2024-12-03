@@ -7,24 +7,16 @@ The **Auto-Aiming System** employs a discrete PID (Proportional-Integral-Derivat
 The core of the PID control is encapsulated in the method `calculateControl`, which computes the control output using the following principles:
 
 1. **Proportional Control (P)**: Directly proportional to the error, providing immediate correction.  
-   \[
-   u_p = k_p \cdot \text{error}
-   \]
+   $$u_p = k_p \cdot \text{error}$$
 
 2. **Integral Control (I)**: Accumulates past errors to address steady-state offset.  
-   \[
-   u_i = \text{prev\_ui} + k_p \cdot k_i \cdot \text{prev\_error}
-   \]
+   $$u_i = \text{prev}_{\text{ui}} + k_p \cdot k_i \cdot \text{prev-ui}$$
 
 3. **Derivative Control (D)**: Predicts future trends by considering the rate of change in error.  
-   \[
-   u_d = k_p \cdot k_d \cdot (\text{error} - \text{prev\_error})
-   \]
+   $$u_d = k_p \cdot k_d \cdot (\text{error} - \text{prev-error})$$
 
 4. **Scaled Output (S)**: A scaling factor \( k_s \) adjusts the overall control output.  
-   \[
-   u = k_s \cdot (u_p + u_i + u_d)
-   \]
+   $$u = k_s \cdot (u_p + u_i + u_d)$$
 
 The combined output is then used to adjust the servo positions, minimizing the error in subsequent iterations.
 
