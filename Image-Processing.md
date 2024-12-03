@@ -1,73 +1,133 @@
+# Image Processing
+
 ## Overview
-The chosen pipeline for processing the captured frames is simple yet effective, consisting of the following layers:
 
-- **Color Filtering**:
-> Removes green and blue channels to isolate the red component.
-- **Thresholding**:
-> Segments the object of interest.
-- **Morphological Filtering**:
-> Applies erosion followed by dilation to remove residual noise.
+The **Image Processing** module is at the core of the Auto-Aiming System, enabling real-time detection and segmentation of the target. The chosen pipeline balances simplicity and effectiveness, consisting of the following steps:
 
-Despite its simplicity, this approach achieves strong segmentation of the target object.
+1. **Color Filtering**:
+   - Enhances the red channel to isolate the target.
+2. **Thresholding**:
+   - Segments the target by separating it from the background.
+3. **Morphological Filtering**:
+   - Applies erosion followed by dilation (opening operation) to remove noise and refine the target's shape.
+4. **Centroid Calculation**:
+   - Computes the target's position for feedback control.
 
-TODO... image
+This approach ensures reliable segmentation and precise centroid computation, driving the system's control loop.
+
+---
 
 ## Color Filtering
 
-Color filtering is a technique used to selectively enhance or suppress specific color channels in an image. In this pipeline, the RGB color space is employed to emphasize the red channel and reduce background noise, thereby increasing contrast between the object of interest (the pendulum) and the background.
+Color filtering emphasizes specific channels in an image to isolate the object of interest. In this project, the red channel is enhanced to distinguish the target (a Pokéball) from the background.
 
-Since the pendulum is represented by a Pokéball (a sphere with red and white hemispheres), isolating the red channel effectively enhances the object and diminishes background interference.
-```python
-filtered_im[:, :, 0] = np.clip(filtered_im[:, :, 0] * blue_filter, 0, 255)
-filtered_im[:, :, 1] = np.clip(filtered_im[:, :, 1] * green_filter, 0, 255)
-filtered_im[:, :, 2] = np.clip(filtered_im[:, :, 2] * red_filter, 0, 255)
+### Code Snippet (C++):
+```cpp
+// Filter colors
+cv::Mat filteredFrame = frame.clone();
+std::vector<cv::Mat> channels(3);
+cv::split(filteredFrame, channels);
+
+// Normalize each channel by a predefined filter value
+channels[0] *= blueFilter / 255.0;
+channels[1] *= greenFilter / 255.0;
+channels[2] *= redFilter / 255.0;
+
+// Merge channels back
+cv::merge(channels, filteredFrame);
 ```
+
+This step reduces noise and enhances the contrast between the target and its surroundings.
+
+---
 
 ## Threshold Filtering
 
-The next step on our pipeline is **Thresholding**!
+Thresholding is a simple yet powerful technique for segmenting objects based on intensity. This step converts the filtered image into a binary image, separating the target (white pixels) from the background (black pixels).
 
-This is one of the simplest segmentation techniques. It separates the object based on intensity differences, basically turning pixels above a certain threshold white and all others black.
+### Code Snippet (C++):
+```cpp
+// Convert to grayscale
+cv::Mat grayFrame, thresholdedFrame;
+cv::cvtColor(filteredFrame, grayFrame, cv::COLOR_BGR2GRAY);
 
-```python
-# Convert to grayscale and apply threshold
-gray_im = cv2.cvtColor(filtered_im, cv2.COLOR_BGR2GRAY)
-
-_, thresholded_im = cv2.threshold(gray_im, threshold_value_setting, max_binary_value, threshold_type_value)
+// Apply binary thresholding
+cv::threshold(grayFrame, thresholdedFrame, thresholdValue, 255, thresholdType);
 ```
 
-OpenCV provides various thresholding methods (e.g., Binary, Inverted, Truncate). We chose **Binary Thresholding**, where pixels in `gray_im` above `threshold_value_setting` are set to `255`, and others to `0`. While effective, residual grainy noise is often present after thresholding, which we handle with **erosion** and **dilation**.
+In **Binary Thresholding**, pixels above `thresholdValue` are set to `255` (white), and others to `0` (black).
 
-## Erosion Followed by Dilation (Opening)
+---
 
-Erosion and dilation are complementary morphological operations that operate on binary images. Erosion removes pixels on object boundaries, while dilation adds pixels to these boundaries. When combined (erosion followed by dilation), they form an opening operation, which is useful for removing noise smaller than the structuring element.
+## Morphological Filtering: Erosion and Dilation (Opening)
 
-The opening operation is defined as:
+Morphological operations refine binary images by removing noise and enhancing object boundaries. The **opening operation** (erosion followed by dilation) is used to clean up residual noise while maintaining the object's integrity.
 
-$$ A∘B=(A⊖B)⊕B $$
+### Code Snippet (C++):
+```cpp
+// Define structuring element
+cv::Mat element = cv::getStructuringElement(
+    morphShape(kernelShape), 
+    cv::Size(2 * kernelSize + 1, 2 * kernelSize + 1), 
+    cv::Point(kernelSize, kernelSize)
+);
 
-where **A** is the input image, and **B** is the structuring element. This operation removes noise artifacts while preserving the main object's shape.
-
-The code below performs opening:
-```python
-# Apply morphological transformations
-element = cv2.getStructuringElement(morph_shape_val, (2 * kernel_val + 1, 2 * kernel_val + 1), (kernel_val, kernel_val))
-
-eroded_im = cv2.erode(thresholded_im, element)
-dilated_im = cv2.dilate(eroded_im, element)
+// Apply erosion and dilation
+cv::Mat eroded, dilated;
+cv::erode(thresholdedFrame, eroded, element);
+cv::dilate(eroded, dilated, element);
 ```
-The `morph_shape_val` for `cv2.getStructuringElement` can be `cv2.MORPH_RECT`, `cv2.MORPH_CROSS`, or `cv2.MORPH_ELLIPSE`. Here, `cv2.MORPH_ELLIPSE` was selected for its effectiveness after testing.
 
-Example with `cv2.MORPH_ELLIPSE` and `kernel_val` = `3`:
+The structuring element's shape (`morphShape`) is chosen dynamically. Here, **elliptical** elements were found to be most effective for this application.
+
+---
+
+## Centroid Calculation
+
+The centroid of the segmented object is calculated using image moments. The centroid's coordinates `(cX, cY)` are determined as:
+
+$$cX = \frac{m_{10}}{m_{00}}$$, $$\quad cY = \frac{m_{01}}{m_{00}} $$
+
+### Code Snippet (C++):
+```cpp
+// Compute image moments
+cv::Moments m = cv::moments(dilated, true);
+
+// Calculate centroid
+int cX = (m.m00 != 0) ? static_cast<int>(m.m10 / m.m00) : -1;
+int cY = (m.m00 != 0) ? static_cast<int>(m.m01 / m.m00) : -1;
 ```
-[[0 0 0 1 0 0 0]
- [0 1 1 1 1 1 0]
- [1 1 1 1 1 1 1]
- [1 1 1 1 1 1 1]
- [1 1 1 1 1 1 1]
- [0 1 1 1 1 1 0]
- [0 0 0 1 0 0 0]]
+
+The centroid is used for feedback control and visualized on the processed frame.
+
+---
+
+## Visualization
+
+To aid debugging and ensure correct functionality, the following elements are overlaid on the processed frames:
+1. A red circle marks the computed centroid.
+2. Blue lines represent the frame's center.
+3. A blue circle indicates the target area.
+
+### Code Snippet (C++):
+```cpp
+// Draw centroid
+if (cX >= 0 && cY >= 0) {
+    cv::circle(dilated, cv::Point(cX, cY), 5, cv::Scalar(0, 0, 255), -1);
+}
+
+// Draw center of the frame
+cv::line(dilated, cv::Point(320, 0), cv::Point(320, dilated.rows - 1), cv::Scalar(255, 0, 0), 2);
+cv::line(dilated, cv::Point(0, 240), cv::Point(dilated.cols - 1, 240), cv::Scalar(255, 0, 0), 2);
+
+// Draw circle representing the target area
+cv::circle(dilated, cv::Point(320, 240), targetRadius, cv::Scalar(255, 0, 0), 2);
 ```
+
+---
+For further details, check the **[Control System](https://github.com/studas/rpi_auto_aim/wiki/Control-System)** section, where the centroid is used to drive the servo actuators.
+
+---
 
 ## References
 - [OpenCV Thresholding Tutorial](https://docs.opencv.org/4.x/db/d8e/tutorial_threshold.html)
