@@ -25,6 +25,9 @@ The wiki includes the following sections:
 - **[Control System](https://github.com/studas/rpi_auto_aim/wiki/Control-System)**
   > Insights into the discrete PID controller implementation on the ESP32.
 
+- **[ESP32 ‐ WROOM](https://github.com/studas/rpi_auto_aim/wiki/ESP32-%E2%80%90-WROOM)**
+  > Explanation of the messages passed by I2C to the ESP32 and its implementations on the ESP32 side.
+
 - **[Results and Analysis](https://github.com/studas/rpi_auto_aim/wiki/Results-and-Analysis)**
   > Performance evaluation of the system, with discussions on accuracy and responsiveness.
 
