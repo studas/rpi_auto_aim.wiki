@@ -1,5 +1,3 @@
-# Image Processing
-
 ## Overview
 
 The **Image Processing** module is at the core of the Auto-Aiming System, enabling real-time detection and segmentation of the target. The chosen pipeline balances simplicity and effectiveness, consisting of the following steps:
