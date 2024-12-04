@@ -28,7 +28,4 @@ The wiki includes the following sections:
 - **[ESP32 ‐ WROOM](https://github.com/studas/rpi_auto_aim/wiki/ESP32-%E2%80%90-WROOM)**
   > Explanation of the messages passed by I2C to the ESP32 and its implementations on the ESP32 side.
 
-- **[Results and Analysis](https://github.com/studas/rpi_auto_aim/wiki/Results-and-Analysis)**
-  > Performance evaluation of the system, with discussions on accuracy and responsiveness.
-
 Explore the Wiki to learn more about the **Auto-Aiming System**, its components, and the methodology behind its development!
