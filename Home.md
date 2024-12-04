@@ -4,7 +4,7 @@ This project implements an automatic targeting system utilizing a combination of
 
 ![Auto-Aiming System](https://github.com/studas/rpi_auto_aim/blob/main/images/other_messy_table.jpg)
 
-Developed as part of the [SEL0630 - Embedded Systems Projects](https://uspdigital.usp.br/jupiterweb/obterDisciplina?sgldis=SEL0630&codcur=97001&codhab=0) course taught by [Prof. Dr. Pedro Oliveira](https://sel.eesc.usp.br/pedro-de-oliveira-conceicao-junior/), this project was collaboratively created by a team of engineering students. The system integrates concepts of computer vision, control systems, and embedded systems design.
+Developed as part of the [SEL0630 - Embedded Systems Projects](https://uspdigital.usp.br/jupiterweb/obterDisciplina?sgldis=SEL0630&codcur=97001&codhab=0) course taught by [Prof. Dr. Pedro Oliveira](https://sel.eesc.usp.br/pedro-de-oliveira-conceicao-junior/) and the [SSC0715 - Intelligent Sensors](http://wiki.icmc.usp.br/index.php/SSC-715-2024(fosorio)) course taught by [Prof. Dr. Fernando dos Santos Osório](https://sites.icmc.usp.br/fosorio/fosorio-en.html), this project was collaboratively created by Matheus Henrique Dias Cirillo - 12547750 and Carlos Henrique Craveiro Aquino Veras - 12547187, students of the Computer Engineering program at the University of São Paulo (USP), São Carlos campus. This interunit program is jointly offered by the Escola de Engenharia de São Carlos (EESC) and the Instituto de Ciências Matemáticas e Computação (ICMC). The system integrates concepts of computer vision, control systems, embedded systems design, and intelligent sensing.
 
 ### System Overview
 The project pipeline includes:
