@@ -1,5 +1,3 @@
-### Control System
-
 The **Auto-Aiming System** employs a discrete PID (Proportional-Integral-Derivative) controller implemented on the ESP32 microcontroller to achieve precise and dynamic control of the pan-tilt mechanism. The PID controller is responsible for calculating servo adjustments based on the error between the target's position (centroid) and the center of the camera's field of view.
 
 #### Core Functionality
