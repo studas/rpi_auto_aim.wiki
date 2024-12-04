@@ -15,6 +15,8 @@ The **Image Processing** module is at the core of the Auto-Aiming System, enabli
 
 This approach ensures reliable segmentation and precise centroid computation, driving the system's control loop.
 
+![ui](https://github.com/studas/rpi_auto_aim/blob/main/images/auto_aim_interface.png)
+
 ---
 
 ## Color Filtering
