@@ -2,7 +2,7 @@ Welcome to the **Auto-Aiming System** Wiki!
 
 This project implements an automatic targeting system utilizing a combination of an ESP32 microcontroller, a Raspberry Pi 4, a Raspberry Pi Camera V2, and a 3D-printed pan-tilt mechanism controlled by two 9G servos. The system demonstrates real-time image processing, discrete PID control, and precise actuation for dynamic target tracking.
 
-![Auto-Aiming System](https://github.com/studas/rpi_auto_aim/images/system_setup.jpg)
+![Auto-Aiming System](https://github.com/studas/rpi_auto_aim/blob/main/images/other_messy_table.jpg)
 
 Developed as part of the [SEL0630 - Embedded Systems Projects](https://uspdigital.usp.br/jupiterweb/obterDisciplina?sgldis=SEL0630&codcur=97001&codhab=0) course taught by [Prof. Dr. Pedro Oliveira](https://sel.eesc.usp.br/pedro-de-oliveira-conceicao-junior/), this project was collaboratively created by a team of engineering students. The system integrates concepts of computer vision, control systems, and embedded systems design.
 
